@@ -1,0 +1,1208 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Simulator Transformasi Geometri 2D · Aljabar Matriks</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#10294e;--blue:#124fce;--line:#bccde4;--paper:#edf4ff;--mono:'SFMono-Regular',Consolas,'Liberation Mono',monospace}
+body{margin:0;color:var(--ink);background:#f5f9ff;font:16px/1.5 Arial,sans-serif;overflow-wrap:anywhere}
+.wrap{width:min(1440px,94%);margin:auto}
+.row, .actions,#basis{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+h1,h2,h3,p,figure{margin:0}
+h1{font-size:clamp(23px,2.4vw,38px);letter-spacing:-.045em;line-height:1.12}
+h1 span,.kicker,em,a,h3,small{color:var(--blue)}
+.kicker,.meta,.cap,aside label,th{font:700 12px/1.5 var(--mono);text-transform:uppercase;letter-spacing:.09em}
+header{background:white;border-bottom:1px solid var(--line);margin-bottom:22px}
+header .row{padding:18px 0;justify-content:start;flex-wrap:nowrap}
+.meta{margin-left:auto;text-align:right;border-right:1px solid var(--line);padding-right:22px;margin-right:10px}
+button,input,select,textarea{font:inherit;color:inherit;border:1px solid var(--line);border-radius:3px;padding:9px 12px;background:white;min-width:0}
+button,select,summary{cursor:pointer}
+button{font:bold 14px Arial;min-height:40px}
+button:hover,a:hover{background:var(--paper);color:var(--blue)}
+:focus-visible{outline:3px solid #6ea7ff;outline-offset:2px}
+nav{position:relative;margin-left:0}
+#links{display:none;position:absolute;right:0;top:calc(100% + 6px);background:white;border:1px solid var(--ink);width:210px;z-index:5;box-shadow:5px 5px #10294e20}
+#links.open{display:grid}
+a{text-decoration:none}
+#links a{padding:12px 18px;font:700 14px var(--mono);border-bottom:1px solid var(--line)}
+#lab{display:grid;grid-template-columns:clamp(280px,24vw,348px) minmax(0,1fr);grid-template-rows:1fr auto;background:white;border:1px solid #93afcf;min-height:clamp(660px,calc(100svh - 148px),910px)}
+aside{grid-area:1/1/3/2;background:var(--blue);color:white;padding:24px;display:flex;flex-direction:column;gap:20px}
+#lab h2{font-size:20px;letter-spacing:-.035em}
+#matrixCard b{font:16px var(--mono)}
+#matrix{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:16px auto 0;padding:5px 12px;border-inline:2px solid;background:linear-gradient(white,white) left top,linear-gradient(white,white) left bottom,linear-gradient(white,white) right top,linear-gradient(white,white) right bottom;background-repeat:no-repeat;background-size:8px 2px}
+input,select,textarea{color:var(--ink);width:100%}
+input{font:700 21px var(--mono);text-align:center}
+#controls{display:flex;flex-direction:column;gap:15px;flex:1;border-top:1px solid #ffffff60;padding-top:18px}
+select{display:block;margin-top:5px;font:600 16px Arial;letter-spacing:normal}
+textarea{font:15px var(--mono)}
+#choices,.examples{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#choices,.examples{margin-top:-7px}
+aside button{background:#083da466;border-color:#ffffff75;color:white;padding:8px 3px;min-height:42px}
+aside button:hover{background:#ffffff22;color:white;border-color:white}
+aside button.on{background:white;color:var(--blue)}
+#reset{margin-top:auto;background:var(--ink);border:none}
+#reset:hover{background:#081d3c}
+#chart{grid-area:1/2;display:flex;flex-direction:column;min-width:0}
+#chart .row,#basis{padding:14px 22px}
+small{font:700 14px var(--mono);border-right:1px solid var(--line);padding-right:12px;margin-right:7px}
+i,em{font-style:normal;font-weight:bold}
+i{color:#485c78}
+#chart .row span{font-size:14px}
+#chart i:before,#chart em:before{content:'';display:inline-block;width:25px;border-top:3px dashed;vertical-align:middle;margin-right:7px}
+#chart em:before{border-top-style:solid}
+#plot{position:relative;flex:1;min-height:345px;border-block:1px solid var(--line);background:#fcfdff}
+#plot:before,#plot:after{content:'';position:absolute;inset:0 0 auto;height:7px;background:repeating-linear-gradient(90deg,#95aed1 0 1px,transparent 1px 10px)}
+#plot:after{inset:0 auto 0 0;height:auto;width:7px;background:repeating-linear-gradient(#95aed1 0 1px,transparent 1px 10px)}
+canvas{position:absolute;width:100%;height:100%}
+#basis{justify-content:center;gap:30px;font:700 15px var(--mono)}
+#det{grid-area:2/2;background:var(--paper);border-top:2px solid var(--blue);display:grid;grid-template-columns:1.15fr 1fr 1fr;align-items:center;padding:16px 22px;gap:3px 16px;font:13px/1.45 var(--mono)}
+#det h2,#det div:nth-of-type(3):before,#det div:last-child:before{display:block;font:700 12px/1.5 var(--mono);text-transform:uppercase;letter-spacing:.08em}
+#det strong,#det big{display:block;color:var(--blue);font:bold clamp(19px,1.8vw,28px)/1.35 var(--mono)}
+#det strong{grid-area:2/1}#det div:first-of-type{grid-area:3/1}
+#det div:nth-of-type(2){grid-area:3/2}
+#det div:nth-of-type(3){grid-area:1/2/3/3;font-size:0}
+#det div:nth-of-type(3):before{content:'Luas (satuan²)';margin-bottom:3px}
+#det div:last-child{grid-area:1/3/4/4;font:600 15px/1.45 Arial;border-left:1px solid var(--line);padding-left:20px}
+#det div:last-child:before{content:'Status';margin-bottom:6px}
+#det.bad strong,#det.bad div:last-child{color:#a33422}
+#det.bad{border-color:#a33422}
+.band{padding:40px 0;border-bottom:1px solid var(--ink)}
+.band h2{font-size:clamp(25px,2.2vw,34px);letter-spacing:-.04em;margin-bottom:18px}
+details,figure,#tests,.grid{background:white;border:1px solid var(--line)}
+details+details{border-top:none}
+summary{padding:16px 20px;font-weight:bold;color:var(--blue)}
+summary:hover,th,.box,details[open] summary{background:var(--paper)}
+details>*:not(summary,.scroll){margin:16px 20px}
+details .row{display:grid;grid-template-columns:1fr 1fr;max-width:410px}
+.scroll,pre{overflow:auto}
+table{border-collapse:collapse;width:100%;font:14px/1.5 var(--mono);white-space:nowrap;text-align:left}
+td,th,pre,.box{padding:10px 20px;border-top:1px solid var(--line)}
+pre{background:#f5f9ff;font-size:14px}
+p{margin:9px 0;color:#415775}
+.notes{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:5%;align-items:start}
+.item,h3,#tests .row,li,.grid>div{border-bottom:1px solid var(--line);padding:12px 0}
+.item b{margin-right:6px}
+figure svg{display:block;width:100%}
+figcaption{padding:10px 14px;border-top:1px solid var(--line);font:bold 14px var(--mono)}
+#tests .row,li,.grid>div{display:grid;grid-template-columns:22% 1fr auto;align-items:center;padding:12px 18px}
+#tests span{font:14px/1.6 var(--mono)}
+ol{padding:0;counter-reset:item}
+li{grid-template-columns:52px 22% 1fr}
+li:before{counter-increment:item;content:'0' counter(item);color:var(--blue);font:700 15px var(--mono)}
+.grid>div{grid-template-columns:1fr auto}
+.grid h3{border:none;padding:0}
+footer{background:var(--ink);color:white;padding:25px 0}
+footer a{color:white}footer button{color:var(--ink)}
+dialog{width:min(960px,95%);border:1px solid var(--ink);color:inherit}
+dialog pre{max-height:65vh}
+@media(max-width:1000px){
+aside{padding:17px}
+#det{padding:12px;gap:4px 10px;font-size:12px}
+#det div:last-child{padding-left:10px;font-size:14px}
+#chart .row{padding:12px}
+#chart .row span{font-size:12px}
+}
+@media(max-width:820px),(orientation:portrait){
+.meta{display:none}nav{margin-left:auto}
+header{margin-bottom:12px}
+header .row{gap:8px;padding:12px 0}
+header svg{width:35px;height:35px;flex:none}
+header .kicker{font-size:10px;letter-spacing:.04em}
+h1{font-size:clamp(16px,4.6vw,26px)}
+#menu{font-size:12px;padding:6px;white-space:nowrap}
+#lab,.notes{display:block}
+#plot{flex:none;height:clamp(285px,42svh,540px);min-height:0}
+#lab #chart h2{font-size:16px}
+#chart small{display:none}
+#chart .row{gap:4px;padding:11px 8px}
+#chart i:before,#chart em:before{width:14px;margin-right:3px;border-width:2px}
+#basis{padding:11px 5px;font-size:13px;gap:12px}
+#det{grid-template-columns:1.15fr 1fr;padding:10px 14px}
+#det div:last-child{grid-area:4/1/5/3;border:0;border-top:1px solid var(--line);padding:7px 0 0;margin-top:3px;font-size:13px}
+#det div:last-child:before{display:none}
+#matrix{margin-top:9px}
+aside{gap:14px}
+#controls{padding-top:12px}
+#choices,.examples{gap:9px}
+figure{margin-top:24px}
+#tests .row{grid-template-columns:1fr auto}
+#tests span{grid-area:2/1/3/3}
+li{grid-template-columns:38px 1fr;padding:12px 0}
+li p{grid-column:2}
+.grid>div{grid-template-columns:1fr}
+td,th,pre{padding:9px}
+.band{padding:28px 0}
+}
+@media(max-width:385px){
+header svg{display:none}
+#chart .row span{font-size:11px}
+#lab #chart h2{font-size:14px}
+#basis{font-size:12px}
+}
+</style></head>
+<body id="atas">
+<header id="simulator"><div class="wrap row">
+<svg width="52" height="52" viewBox="0 0 52 52" aria-hidden="true" fill="none" stroke-width="2.5"><path d="M5 46V6H29V15H14V22H25V31H14V46Z" stroke="#11294c" stroke-dasharray="4 2"/><path d="M5 46L25 6H49L44.5 15H29.5L26 22H37L32.5 31H21.5L14 46Z" fill="#1856dc" stroke="#1856dc"/></svg>
+<div><div class="kicker">Laboratorium Aljabar Matriks</div><h1>Transformasi Geometri <span>2D</span></h1></div>
+<div class="meta">PROYEK AKHIR<br>KELAS 2 TI C</div>
+<nav><button id="menu" aria-controls="links" aria-expanded="false">Indeks　☰</button>
+<div id="links"><a href="#atas">01　Simulator</a><a href="#hasil">02　Analisis</a><a href="#konsep">03　Konsep</a><a href="#kasus">04　Kasus uji</a><a href="#alur">05　Alur kerja</a><a href="#tim">06　Tim</a></div></nav>
+</div></header>
+<main class="wrap">
+<div id="lab">
+<section id="chart">
+    <div class="row">
+      <h2><small>01</small> Bidang Kartesius</h2>
+      <span>
+        <i>Sebelum</i>　
+        <em>Sesudah</em>
+      </span>
+    </div>
+
+    <div id="plot">
+      <canvas id="graph"
+        aria-label="Bangun awal dan hasil transformasi">
+      </canvas>
+    </div>
+
+    <div id="basis"></div>
+  </section>
+
+<section id="det" aria-live="polite"></section>
+<aside><section id="matrixCard">
+    <div class="row">
+      <h2>Matriks A</h2>
+      <b>P′ = AP</b>
+    </div>
+
+    <div id="matrix">
+      <input aria-label="a">
+      <input aria-label="b">
+      <input aria-label="c">
+      <input aria-label="d">
+    </div>
+  </section>
+
+<section id="controls">
+    <label>
+      Bangun
+      <select id="shape">
+        <option>Huruf F</option>
+        <option>Segitiga</option>
+        <option>Persegi</option>
+        <option>Titik kustom</option>
+      </select>
+    </label>
+
+    <label id="pick">
+      Transformasi
+      <select id="preset"></select>
+    </label>
+
+    <textarea hidden id="custom" rows="5" placeholder="Satu titik x,y per baris"
+      aria-label="Titik kustom, satu pasangan x,y per baris">0,0
+3,0
+3,2
+1,3
+0,2</textarea>
+
+    <div class="cap">Preset transformasi</div>
+<div id="choices"></div><div class="examples"><button id="normal">Invertibel</button><button id="zero">det = 0</button></div>
+<button id="reset">↺　Reset</button>
+</section></aside></div>
+<section id="hasil" class="band"><div class="kicker">02 / Analisis</div><h2>Hasil perhitungan</h2><details open>
+  <summary>Tabel koordinat</summary>
+
+  <div class="scroll">
+    <table>
+      <thead>
+        <tr>
+          <th>Titik</th>
+          <th>Sebelum</th>
+          <th>Perhitungan</th>
+          <th>Sesudah</th>
+        </tr>
+      </thead>
+      <tbody id="coords"></tbody>
+    </table>
+  </div>
+</details>
+
+<details name="analysis" open>
+  <summary>Transformasi balik · SPL &amp; OBE</summary>
+
+  <p>Cari titik asal x sehingga Ax = b.</p>
+
+  <div class="row">
+    <label>
+      Target b₁
+      <input value="4">
+    </label>
+
+    <label>
+      Target b₂
+      <input value="2">
+    </label>
+  </div>
+
+  <div id="spl"></div>
+</details>
+
+<details name="analysis">
+  <summary>Ruang vektor</summary>
+  <div id="vector"></div>
+</details>
+
+<details name="analysis">
+  <summary>Nilai dan vektor eigen</summary>
+  <div id="eigen"></div>
+</details>
+
+<details>
+  <summary>Cara membaca grafik</summary>
+
+  <p>
+    Setiap titik P dipetakan ke P′ = AP.
+    Panah menunjukkan kolom A.
+    Saat dua bangun berimpit, garis putus-putus
+    berada di atas garis penuh.
+    Luas dikalikan |det A|.
+    Untuk titik kustom, masukkan x,y per baris
+    mengikuti keliling bangun.
+  </p>
+</details>
+
+</section><section id="konsep" class="band"><div class="kicker">03 / Konsep</div><h2>Tujuh konsep Aljabar Matriks</h2>
+<div class="notes"><div class="columns"><div><h3>Perhitungan utama</h3>
+<div class="item"><b>01 Matriks</b> Kalikan A dengan setiap vektor posisi P.</div>
+<div class="item"><b>02 Transformasi linear</b> Amati bayangan dua vektor basis dan titik sudut bangun.</div>
+<div class="item"><b>03 Determinan</b> Tentukan luas hasil dan keberadaan invers.</div>
+<div class="item"><b>04 SPL</b> Periksa berapa banyak titik asal yang memenuhi Ax = b.</div>
+<div class="item"><b>05 Operasi baris elementer</b> Reduksi matriks diperbesar dengan metode Gauss-Jordan.</div></div>
+<div><h3>Modul eksplorasi</h3>
+<div class="item"><b>06 Ruang vektor</b> Telusuri rank, ruang hasil, kernel, dan hubungan rank dengan nullity.</div>
+<div class="item"><b>07 Nilai dan vektor eigen</b> Cari arah yang memenuhi Av = λv dan periksa kapan tidak ada arah eigen real.</div><p>Kedua modul membaca matriks A yang sama. Buka panelnya di bawah tabel koordinat.</p></div></div><figure>
+<svg viewBox="0 0 540 354" role="img" aria-label="Pratinjau transformasi segitiga ABC">
+<defs>
+<pattern id="paper" width="40" height="40" x="30" y="20" patternUnits="userSpaceOnUse"><path d="M40 0H0V40" fill="none" stroke="#d7e4f5" stroke-width="1.5"/></pattern>
+<marker id="tip" markerWidth="7" markerHeight="7" refX="5" refY="3" orient="auto"><path d="M0 0 6 3 0 6" fill="#1259df"/></marker>
+</defs>
+<rect width="540" height="354" fill="url(#paper)"/>
+<g id="scene"></g>
+</svg>
+<figcaption class="row"><span id="preview" aria-live="polite"></span><div class="actions"><button id="prev" aria-label="Contoh sebelumnya">←</button><button id="next" aria-label="Contoh berikutnya">→</button></div></figcaption>
+</figure></div></section>
+<section class="band" id="kasus"><div class="kicker">04 / Kasus uji</div><h2>Uji dengan segitiga ABC</h2>
+<p>A(1, 1), B(4, 1), dan C(1, 3) membentuk segitiga seluas 3 satuan². Pilih satu kasus untuk membandingkan hasil simulator dengan nilai acuan berikut.</p>
+<div class="case" id="tests"></div></section>
+<section class="band" id="alur"><div><div class="kicker">05 / Alur kerja</div><h2>Cara kerja simulator</h2><ol>
+<li><b>P′ = A P</b><p>Kalikan tiap baris A dengan kolom koordinat P.</p></li>
+<li><b>Determinan</b><p>Hitung ad − bc dan bandingkan luas kedua bangun.</p></li>
+<li><b>SPL dan OBE</b><p>Reduksi [A | b] hingga RREF untuk menentukan solusi.</p></li>
+<li><b>Ruang vektor</b><p>Periksa ruang hasil dan semua vektor yang dipetakan ke nol.</p></li>
+<li><b>Eigen</b><p>Cari akar det(A − λI) = 0 lalu periksa Av = λv.</p></li></ol></div></section>
+<section id="tim" class="band"><div class="kicker">06 / Tim proyek · Kelas 2 TI C</div><h2>Tim dan dosen pengampu</h2>
+<div class="grid"><div><h3>Muhammad Taufik</h3><p>NIM 2555301134</p></div><div><h3>M. Aditya Alsirazi</h3><p>NIM 2555301104</p></div><div><h3>Mona Elviyenti, S.Si., M.Si.</h3><p>Dosen Pengampu</p></div></div></section>
+</main>
+<footer><div class="wrap row"><b>Simulator Transformasi Geometri 2D</b><a href="#atas">Kembali ke atas ↑</a></div></footer>
+<dialog id="codeBox"><div class="row"><b>index.html</b><button id="copy">Salin kode</button><button id="closeCode">Tutup</button></div><pre><code class="language-html" id="code"></code></pre></dialog>
+<script>
+// Simpan satu blok kode lengkap sebelum simulator mengisi elemen dinamis.
+const sourceHTML = '<!doctype html>\n' + document.documentElement.outerHTML;
+const $ = id => document.getElementById(id);
+
+const fields = [
+  ...document.querySelectorAll('input')
+];
+
+/* Koordinat bangun dari aplikasi versi pertama */
+const shapes = [
+  [
+    [0,0],[1,0],[1,2],[2,2],
+    [2,3],[1,3],[1,4],[3,4],
+    [3,5],[0,5]
+  ],
+  [
+    [1,1],[4,1],[1,3]
+  ],
+  [
+    [0,0],[3,0],[3,3],[0,3]
+  ]
+];
+
+const names = [
+  'Identitas',
+  'Rotasi 90°',
+  'Refleksi x',
+  'Scaling',
+  'Shear',
+  'Contoh eigen',
+  'Invertibel',
+  'det = 0',
+  'Manual'
+];
+
+const presets = [
+  [1,0,0,1],
+  [0,-1,1,0],
+  [1,0,0,-1],
+  [2,0,0,0.5],
+  [1,1,0,1],
+  [2,1,1,2],
+  [2,1,0,1],
+  [2,1,2,1]
+];
+
+/* Pemformatan angka */
+const f = x =>
+  !Number.isFinite(x)
+    ? '—'
+    : x === 0
+      ? '0'
+      : Math.abs(x) < 0.0005
+        ? x.toExponential(2)
+        : String(+x.toFixed(3));
+
+const pt = p =>
+  '(' + p.map(f).join(', ') + ')';
+
+const nameOf = i =>
+  $('shape').selectedIndex === 1
+    ? 'ABC'[i]
+    : 'P' + (i + 1);
+
+
+// === ALGORITMA INTI MANUAL ===
+
+// Perkalian matriks 2x2 dengan vektor kolom
+const mul = ([a,b,c,d], [x,y]) => [
+  a*x + b*y,
+  c*x + d*y
+];
+
+// Determinan matriks 2x2
+const det = ([a,b,c,d]) =>
+  a*d - b*c;
+
+// Luas bangun menggunakan rumus shoelace
+function area(P) {
+  return Math.abs(
+    P.reduce((s,[x,y],i) => {
+      let [u,v] = P[(i+1) % P.length];
+      return s + x*v - y*u;
+    }, 0)
+  ) / 2;
+}
+
+// Penyelesaian SPL dengan Gauss-Jordan
+function solve([a,b,c,d], B) {
+  let M = [
+    [a,b,B[0]],
+    [c,d,B[1]]
+  ];
+
+  let steps = '';
+  let p = [];
+  const scale = Math.max(
+    ...M.flat().map(Math.abs),
+    Number.MIN_VALUE
+  );
+  const tol = scale * 1e-13;
+
+  function show(t) {
+    steps +=
+      '<pre>' + t + '\n' +
+      M.map(([x,y,z]) =>
+        '[ ' +
+        f(x).padStart(7) + ' ' +
+        f(y).padStart(7) +
+        ' │ ' + f(z) + ' ]'
+      ).join('\n') +
+      '</pre>';
+  }
+
+  show('Matriks awal [A | b]');
+
+  // Gauss-Jordan, termasuk kolom ruas kanan
+  for (let j=0; j<3 && p.length<2; j++) {
+    let r = p.length;
+
+    // Pemilihan pivot
+    if (
+      !r &&
+      Math.abs(M[1][j]) > Math.abs(M[0][j])
+    ) {
+      M.reverse();
+      show('R1 ↔ R2');
+    }
+
+    let q = M[r][j];
+    let k = 1-r;
+
+    if (Math.abs(q) <= tol) continue;
+
+    // Normalisasi pivot
+    if (q !== 1) {
+      M[r] = M[r].map(x => x/q);
+
+      show(
+        'R' + (r+1) +
+        ' ÷ (' + f(q) + ')'
+      );
+    }
+
+    // Eliminasi elemen selain pivot
+    let t = M[k][j];
+
+    if (t) {
+      M[k] = M[k].map(
+        (x,i) => x - t*M[r][i]
+      );
+
+      show(
+        'R' + (k+1) +
+        ' − (' + f(t) + ') R' + (r+1)
+      );
+    }
+
+    p.push(j);
+  }
+
+  let s;
+
+  // Klasifikasi solusi SPL
+  if (p.includes(2)) {
+    s =
+      'Tidak ada solusi · 0 = 1. ' +
+      'Target di luar ruang hasil.';
+  } else if (p.length === 2) {
+    let x = M.map(row => row[2]);
+
+    s =
+      'Solusi tunggal · x = ' + pt(x) +
+      ' · Ax = ' + pt(mul([a,b,c,d],x));
+  } else {
+    let u = [0,0];
+    let v = [0,0];
+    let j = p[0];
+
+    if (p.length) {
+      u[j] = M[0][2];
+      v[1-j] = 1;
+      v[j] = -M[0][1-j];
+    }
+
+    s =
+      'Tak hingga banyak solusi · x = ' +
+      (
+        p.length
+          ? pt(u) + ' + t' + pt(v) + ', t ∈ ℝ'
+          : '(s, t), s dan t ∈ ℝ'
+      );
+  }
+
+  $('spl').innerHTML =
+    '<p class="box"><b>' + s + '</b></p>' +
+    '<h2>OBE Gauss-Jordan</h2>' +
+    steps +
+    'Matriks terakhir adalah bentuk ' +
+    'eselon baris tereduksi (RREF).';
+}
+
+// Nilai dan vektor eigen matriks 2x2
+function eigen(A) {
+  let [a,b,c,d] = A;
+
+  let T = a+d;
+  let D = det(A);
+  let L = T*T - 4*D;
+
+  let s =
+    '<p class="box">' +
+    'det(A − λI) = λ² − (' +
+    f(T) + ')λ + (' + f(D) + ') = 0' +
+    '<br>Diskriminan = ' + f(L) +
+    '</p>';
+
+  const discTol =
+    Math.max(T*T, Math.abs(4*D), Number.MIN_VALUE) * 1e-14;
+
+  // Kasus eigen kompleks
+  if (L < -discTol) {
+    s +=
+      'Kompleks · λ = ' +
+      f(T/2) + ' ± ' +
+      f(Math.sqrt(-L)/2) +
+      'i. Tidak ada vektor eigen real.';
+  } else {
+    let same = Math.abs(L) <= discTol;
+
+    let h = same
+      ? 0
+      : Math.sqrt(L)/2;
+
+    s += same
+      ? 'Nilai eigen berulang. ' +
+        (
+          !b && !c && a === d
+            ? 'Kelipatan identitas, semua vektor ' +
+              'tak nol adalah vektor eigen.'
+            : 'Hanya satu arah eigen bebas.'
+        )
+      : 'Dua nilai eigen real berbeda.';
+
+    let values = same
+      ? [T/2]
+      : [T/2+h,T/2-h];
+
+    for (let l of values) {
+
+      // Memilih baris yang lebih stabil
+      // dari sistem (A - λI)v = 0
+      let v =
+        Math.hypot(a-l,b) >= Math.hypot(c,d-l)
+          ? [b,l-a]
+          : [l-d,c];
+
+      let n = Math.hypot(...v);
+
+      // Normalisasi vektor eigen
+      v = n
+        ? v.map(x => x/n)
+        : [1,0];
+
+      s +=
+        '<p><b>λ = ' + f(l) + '</b>' +
+        ' · v = ' + pt(v) +
+        '<br>Av = ' + pt(mul(A,v)) +
+        ' · λv = ' +
+        pt(v.map(x => l*x)) +
+        '</p>';
+    }
+  }
+
+  $('eigen').innerHTML = s;
+}
+
+// Menghitung dan menampilkan semua hasil
+function render() {
+  let A = fields.slice(0,4).map(e => e.num);
+  let [a,b,c,d] = A;
+  let D = det(A);
+
+  // Rank matriks 2x2
+  const norm = Math.max(...A.map(Math.abs));
+  let r = Math.abs(D) > norm*norm*1e-12
+    ? 2
+    : norm > 0
+      ? 1
+      : 0;
+
+  let P = shapes[$('shape').selectedIndex];
+
+  $('custom').hidden = !!P;
+
+  // Pembacaan titik kustom
+  if (!P) {
+    P = $('custom').value
+      .trim()
+      .split(/\n/)
+      .map(s =>
+        s.trim().split(/[,\s]+/).map(Number)
+      )
+      .filter(p =>
+        p.length === 2 &&
+        p.every(Number.isFinite)
+      );
+
+    if (P.length < 2) {
+      P = shapes[0];
+    }
+  }
+
+  // Transformasi seluruh titik
+  let Q = P.map(p => mul(A,p));
+
+  // Bayangan vektor basis
+  let u = [a,c];
+  let v = [b,d];
+
+  let index = presets.findIndex(m =>
+    m.every((x,i) => x === A[i])
+  );
+
+  $('preset').selectedIndex =
+    index < 0 ? 8 : index;
+
+  [...$('choices').children].forEach((el,i) =>
+    el.classList.toggle('on',i === index)
+  );
+
+  $('normal').classList.toggle('on',index===6);
+  $('zero').classList.toggle('on',index===7);
+  // Informasi determinan dan luas
+  $('det').className = r < 2 ? 'bad' : '';
+
+  $('det').innerHTML =
+    '<h2>Determinan</h2>' +
+
+    '<strong>det(A) = ' +
+    f(D) +
+    '</strong>' +
+
+    '<div>(' + f(a) + ')(' + f(d) +
+    ') − (' + f(b) + ')(' + f(c) +
+    ')</div>' +
+
+    '<div>|det A| = ' + f(Math.abs(D)) + '</div>' +
+    '<div>Luas <big>' +
+    f(area(P)) + ' → ' + f(area(Q)) +
+    '</big> satuan²</div>' +
+
+    '<div>' +
+    (
+      r < 2
+        ? 'Singular · menjadi ' +
+          (r ? 'garis' : 'titik') +
+          '. Orientasi hilang. Tidak dapat dibalik.'
+        : 'Orientasi ' +
+          (D < 0 ? 'terbalik' : 'tetap') +
+          '. Dapat dibalik.'
+    ) +
+    '</div>';
+
+  // Tabel koordinat
+  $('coords').innerHTML = P.map(([x,y],i) => {
+    let calc = (m,n) =>
+      f(m) + '(' + f(x) + ') + ' +
+      f(n) + '(' + f(y) + ')';
+
+    return (
+      '<tr>' +
+      '<td>' + nameOf(i) + '</td>' +
+      '<td><i>' + pt(P[i]) + '</i></td>' +
+      '<td>x′ = ' + calc(a,b) +
+      '<br>y′ = ' + calc(c,d) + '</td>' +
+      '<td><em>' + pt(Q[i]) + '</em></td>' +
+      '</tr>'
+    );
+  }).join('');
+
+  $('basis').innerHTML =
+    '<span style="color:#11294c">' +
+    '↗ Ae₁ = ' + pt(u) + '</span>' +
+    '<span style="color:#3674eb">' +
+    '↗ Ae₂ = ' + pt(v) + '</span>';
+
+  // Ruang hasil, kernel, dan rank-nullity
+  let span = w =>
+    'span{' + pt(w) + '}';
+
+  $('vector').innerHTML =
+    '<p>Ae₁ = ' + pt(u) +
+    ' · Ae₂ = ' + pt(v) + '</p>' +
+
+    '<b>Rank A = ' + r + '</b>' +
+
+    ' · Kolom ' +
+    (r === 2 ? 'bebas' : 'bergantung') +
+    ' linier.' +
+
+    '<p>Ruang hasil = ' +
+    (
+      r === 2
+        ? 'ℝ²'
+        : r
+          ? span(a || c ? u : v)
+          : '{(0, 0)}'
+    ) +
+    '</p>' +
+
+    'Kernel = ' +
+    (
+      r === 2
+        ? '{(0, 0)}'
+        : r
+          ? span(a || b ? [-b,a] : [-d,c])
+          : 'ℝ²'
+    ) +
+
+    '<p>Teorema rank-nullity · ' +
+    'rank + nullity = ' +
+    r + ' + ' + (2-r) + ' = 2</p>';
+
+  solve(
+    A,
+    fields.slice(4).map(e => e.num)
+  );
+
+  eigen(A);
+  animate(P,A);
+}
+
+// === AKHIR ALGORITMA INTI MANUAL ===
+
+
+// Animasi hanya digunakan untuk visualisasi.
+// Nilai hasil perhitungan menggunakan matriks akhir.
+let frame;
+let current;
+let last;
+
+function animate(P,A) {
+  cancelAnimationFrame(frame);
+
+  let start = performance.now();
+  let from = current || A;
+
+  function tick(now) {
+    let t = matchMedia(
+      '(prefers-reduced-motion: reduce)'
+    ).matches
+      ? 1
+      : Math.min(
+          1,
+          Math.max(0,(now-start)/380)
+        );
+
+    current = t === 1
+      ? A
+      : A.map((x,i) =>
+          x + (from[i]-x)*(1-t)**3
+        );
+
+    last = P;
+
+    draw(P,current);
+
+    if (t < 1) {
+      frame = requestAnimationFrame(tick);
+    }
+  }
+
+  tick(start);
+}
+
+
+// Menggambar grafik Kartesius
+function draw(P,A) {
+  let g = $('graph');
+
+  let w = g.clientWidth;
+  let h = g.clientHeight;
+  let z = devicePixelRatio;
+
+  if (!w || !h) return;
+
+  g.width = w*z;
+  g.height = h*z;
+
+  let ctx = g.getContext('2d');
+
+  let Q = P.map(p => mul(A,p));
+  let [a,b,c,d] = A;
+
+  ctx.scale(z,z);
+
+  let X = [0,a,b];
+  let Y = [0,c,d];
+
+  for (let [x,y] of P.concat(Q)) {
+    X.push(x);
+    Y.push(y);
+  }
+
+  let l = Math.min(...X);
+  let r = Math.max(...X);
+  let m = Math.min(...Y);
+  let n = Math.max(...Y);
+
+  // Satu skala piksel per satuan
+  // untuk kedua sumbu Kartesius.
+  let s = Math.min(
+    (w-96)/Math.max(1,r-l),
+    (h-96)/Math.max(1,n-m)
+  );
+
+  let ox = w/2 - (l+r)*s/2;
+  let oy = h/2 + (m+n)*s/2;
+
+  let xy = ([x,y]) => [
+    ox + x*s,
+    oy - y*s
+  ];
+
+  function line(x,y,u,v,color,size=1) {
+    ctx.beginPath();
+    ctx.moveTo(x,y);
+    ctx.lineTo(u,v);
+
+    ctx.strokeStyle = color;
+    ctx.lineWidth = size;
+    ctx.stroke();
+  }
+
+  if (!Number.isFinite(ox+oy+s) || s<=0) {
+    return;
+  }
+
+  let gray = '#3f5878';
+  let grid = '#ccdbef';
+
+  ctx.font = '12px monospace';
+  ctx.fillStyle = gray;
+
+  let step = 1;
+
+  while (step*s < 28) {
+    step *= 2;
+  }
+
+  // Garis grid vertikal dan sumbu y
+  ctx.textAlign = 'center';
+
+  for (
+    let i = Math.ceil(-ox/s/step);
+    i <= (w-ox)/s/step;
+    i++
+  ) {
+    let x = ox+i*step*s;
+
+    line(
+      x,0,x,h,
+      i ? grid : gray,
+      i ? 1 : 1.6
+    );
+
+    if (x>10 && x<w-24) {
+      ctx.fillText(
+        f(i*step),
+        x-(i ? 0 : 10),
+        oy+17
+      );
+    }
+  }
+
+  // Garis grid horizontal dan sumbu x
+  ctx.textAlign = 'right';
+
+  for (
+    let j = Math.ceil((oy-h)/s/step);
+    j <= oy/s/step;
+    j++
+  ) {
+    let y = oy-j*step*s;
+
+    line(
+      0,y,w,y,
+      j ? grid : gray,
+      j ? 1 : 1.6
+    );
+
+    if (j && y>16 && y<h-8) {
+      ctx.fillText(
+        f(j*step),
+        ox-8,
+        y+4
+      );
+    }
+  }
+
+  ctx.font = 'bold 14px system-ui';
+
+  ctx.fillText('x',w-6,oy-8);
+  ctx.fillText('y',ox+18,16);
+
+  ctx.lineJoin = 'round';
+
+  // Menggambar poligon
+  function polygon(points,color,original) {
+    ctx.beginPath();
+
+    points.forEach(p =>
+      ctx.lineTo(...xy(p))
+    );
+
+    ctx.closePath();
+
+    ctx.fillStyle = color+(original?'16':'42');
+    ctx.fill();
+
+    ctx.strokeStyle = color;
+    ctx.lineWidth = original ? 2.5 : 3;
+
+    ctx.setLineDash(original ? [7,5] : []);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    points.forEach((p,i) => {
+      let [x,y] = xy(p);
+
+      ctx.beginPath();
+      ctx.arc(x,y,3.6,0,7);
+      ctx.fillStyle = color;
+      ctx.fill();
+
+      if ($('shape').selectedIndex === 1 || (!original && i < 2)) {
+        ctx.fillStyle = color;
+        ctx.font = 'bold 14px Arial';
+        ctx.fillText(
+          nameOf(i)+(original ? '' : '′'),
+          x+17,
+          y+(original ? -8 : 18)
+        );
+      }
+    });
+  }
+
+  // Hasil transformasi digambar lebih dahulu
+  // agar garis awal tetap terlihat saat berimpit.
+  polygon(Q,'#1259df',false);
+  polygon(P,'#485c78',true);
+
+  // Bayangan vektor basis
+  function arrow(x,y,color) {
+    let [u,v] = xy([x,y]);
+
+    if (!x && !y) return;
+
+    line(ox,oy,u,v,color,3);
+
+    ctx.save();
+    ctx.translate(u,v);
+    ctx.rotate(Math.atan2(-y,x));
+
+    ctx.beginPath();
+    ctx.moveTo(2,0);
+    ctx.lineTo(-10,-5);
+    ctx.lineTo(-10,5);
+
+    ctx.fillStyle = color;
+    ctx.fill();
+
+    ctx.restore();
+  }
+
+  arrow(a,c,'#11294c');
+  arrow(b,d,'#3674eb');
+}
+
+
+// Menyesuaikan grafik saat ukuran layar berubah
+new ResizeObserver(() => {
+  if (last) draw(last,current);
+}).observe($('plot'));
+
+
+// Memilih contoh transformasi
+function choose(i) {
+  if (!presets[i]) return;
+
+  let values = presets[i].concat(
+    i === 6
+      ? [4,2]
+      : i === 7
+        ? [4,4]
+        : []
+  );
+
+  values.forEach((x,j) => {
+    fields[j].value = x;
+    fields[j].num = x;
+  });
+
+  render();
+}
+
+
+// Membuat pilihan transformasi
+names.forEach((s,i) => {
+  $('preset').add(new Option(s));
+
+  if (i < 6) {
+    let btn = document.createElement('button');
+
+    btn.textContent = s;
+    btn.onclick = () => choose(i);
+
+    $('choices').append(btn);
+  }
+});
+
+$('preset').options[8].disabled = true;
+
+$('preset').onchange = e =>
+  choose(e.target.selectedIndex);
+
+$('normal').onclick = () => choose(6);
+$('zero').onclick = () => choose(7);
+
+$('shape').onchange = render;
+
+
+// Menunda pembaruan saat pengguna masih mengetik
+let timer;
+
+function later() {
+  clearTimeout(timer);
+  timer = setTimeout(render,250);
+}
+
+$('custom').oninput = later;
+
+
+// Validasi input matriks dan target SPL
+fields.forEach(e => {
+  e.inputMode = 'decimal';
+
+  e.oninput = () => {
+    let s = e.value
+      .trim()
+      .replace(',','.')
+      .replace('−','-');
+
+    // Input kosong atau minus yang belum selesai
+    // mempertahankan nilai terakhir yang valid.
+    if (s && Number.isFinite(+s)) {
+      e.num = +s;
+      later();
+    }
+  };
+
+  e.onblur = () => {
+    e.value = e.num;
+    render();
+  };
+});
+
+
+// Reset seluruh keadaan aplikasi
+$('reset').onclick = () => {
+  $('shape').selectedIndex = 0;
+
+  $('custom').value =
+    $('custom').defaultValue;
+
+  document.querySelectorAll('details')
+    .forEach((el,i) => {
+      el.open = i < 2;
+    });
+
+  document.querySelector('.scroll')
+    .scrollTo(0,0);
+
+  choose(6);
+};
+
+
+// Keadaan awal aplikasi
+choose(6);
+
+function menu(open){
+  $('links').classList.toggle('open',open);
+  $('menu').setAttribute('aria-expanded',String(open));
+}
+$('menu').onclick=()=>menu(!$('links').classList.contains('open'));
+document.addEventListener('click',e=>{if(e.target!==$('menu'))menu(false)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')menu(false)});
+
+// Pratinjau terpisah dari keadaan simulator.
+let page=0;
+function preview(){
+  const i=[1,2,4][page], ox=[270,190,150][page], oy=[260,180,260][page];
+  let svg='<g stroke="#899ebd" stroke-width="1.4"><path d="M16 '+oy+'H524m-7 -4 7 4 -7 4M'+ox+' 338V14m-4 7 4 -7 4 7"/></g>';
+  const label=(x,y,t,c='#526987',size=14)=>'<text x="'+x+'" y="'+y+'" text-anchor="middle" font-size="'+size+'" fill="'+c+'">'+t+'</text>';
+  svg+=label(516,oy-13,'x')+label(ox+15,23,'y')+label(ox-12,oy+19,'0');
+  for(let n=-6;n<=9;n++){
+    if(!n)continue;
+    let x=ox+40*n,y=oy-40*n;
+    if(x>22&&x<510)svg+=label(x,oy+19,n);
+    if(y>30&&y<340)svg+=label(ox-15,y+5,n);
+  }
+  function triangle(points,after){
+    let color=after?'#1259df':'#485c78';
+    let coords=points.map(([x,y])=>[ox+40*x,oy-40*y]);
+    svg+='<polygon points="'+coords.join(' ')+'" stroke="'+color+'" stroke-width="3" fill="'+color+'" fill-opacity="'+(after ? .22 : .09)+'" '+(after?'':'stroke-dasharray="7 5"')+'/>';
+    coords.forEach(([x,y],j)=>{
+      let dx=j===1?16:-14,dy=j===2?-10:17;
+      if(after&&page===0){dx=j===2?-15:16;dy=j===1?-9:17}
+      if(after&&page===1)dy=-dy+9;
+      if(after&&page===2){dx=16;dy=-9}
+      svg+='<circle cx="'+x+'" cy="'+y+'" r="5" fill="'+color+'"/><g font-weight="bold">'+label(x+dx,y+dy,'ABC'[j]+(after?'′':''),color,18)+'</g>';
+    });
+  }
+  triangle(shapes[1],false);
+  triangle(shapes[1].map(p=>mul(presets[i],p)),true);
+  if(!page)svg+='<path d="M397 116 Q333 44 265 91" stroke="#1259df" fill="none" stroke-width="2.3" marker-end="url(#tip)"/>'+label(348,57,'90°','#1259df',19);
+  $('scene').innerHTML=svg;
+  // Interpolasi visual dari segitiga asal, terpisah dari matriks simulator.
+  const scene=$('scene'), polys=scene.querySelectorAll('polygon');
+  const dots=scene.querySelectorAll('circle'), labels=scene.querySelectorAll('g[font-weight]');
+  if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
+    const start=performance.now();
+    function move(now){
+      if(!scene.contains(polys[1]))return;
+      const t=1-(1-Math.min(1,Math.max(0,(now-start)/500)))**3;
+      for(let j=0;j<3;j++){
+        const p=polys[0].points[j], q=polys[1].points[j], dot=dots[j+3];
+        const dx=(p.x-dot.cx.baseVal.value)*(1-t),dy=(p.y-dot.cy.baseVal.value)*(1-t);
+        q.x=dot.cx.baseVal.value+dx;q.y=dot.cy.baseVal.value+dy;
+        for(const el of [dot,labels[j+3]])el.setAttribute('transform','translate('+dx+' '+dy+')');
+      }
+      if(t<1)requestAnimationFrame(move);
+    }
+    move(start);
+  }
+  $('preview').textContent=['Rotasi 90°','Refleksi sumbu x','Shear horizontal'][page]+'  ·  '+(page+1)+' / 3';
+}
+$('next').onclick=()=>{page=(page+1)%3;preview()};
+$('prev').onclick=()=>{page=(page+2)%3;preview()};
+preview();
+
+// Nilai acuan independen dari keluaran perhitungan.
+const singular=[1,2,2,4];
+[
+ ['Normal',presets[6],[4,2],'det = 2 · luas 6 · x = (1, 2)'],
+ ['Rotasi 90°',presets[1],[4,2],'A′(−1, 1), B′(−1, 4), C′(−3, 1) · luas 3'],
+ ['Scaling',presets[3],[4,2],'A′(2, 0.5), B′(8, 0.5), C′(2, 1.5) · luas 3'],
+ ['Refleksi sumbu x',presets[2],[4,2],'det = −1 · luas 3 · orientasi terbalik'],
+ ['Shear',presets[4],[4,2],'det = 1 · luas 3 · λ = 1 berulang'],
+ ['Singular',singular,[3,6],'det = 0 · luas 0 · b = (3, 6) memberi tak hingga banyak solusi'],
+ ['SPL inkonsisten',singular,[3,5],'b = (3, 5) di luar ruang hasil · tidak ada solusi'],
+ ['Scaling seragam',[2,0,0,2],[4,2],'det = 4 · luas 12'],
+ ['Eigen',presets[5],[5,4],'λ = 3 dan 1 · b = (5, 4) memberi x = (2, 1)']
+].forEach(([title,A,B,expected])=>{
+  let row=document.createElement('div');
+  row.className='row';
+  row.innerHTML='<b>'+title+'</b><span>'+expected+'</span><button aria-label="Uji '+title+'">Uji →</button>';
+  row.querySelector('button').onclick=()=>{
+    $('shape').selectedIndex=1;
+    A.concat(B).forEach((x,j)=>{fields[j].value=fields[j].num=x});
+    $(title==='Eigen'?'eigen':'spl').closest('details').open=true;
+    document.querySelector('details').open=true;
+    render();
+    $('simulator').scrollIntoView();
+  };
+  $('tests').append(row);
+});
+$('source').onclick=()=>{
+  $('code').textContent=sourceHTML;
+  $('copy').textContent='Salin kode';
+  $('codeBox').showModal();
+};
+$('closeCode').onclick=()=>$('codeBox').close();
+$('copy').onclick=async()=>{
+  try{await navigator.clipboard.writeText(sourceHTML);$('copy').textContent='Tersalin'}
+  catch{
+    let r=document.createRange();
+    r.selectNodeContents($('code'));
+    getSelection().removeAllRanges();
+    getSelection().addRange(r);
+    $('copy').textContent='Salin dengan Ctrl+C';
+  }
+};
+</script>
+</body>
+</html>
