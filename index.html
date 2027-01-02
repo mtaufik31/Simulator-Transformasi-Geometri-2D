@@ -96,6 +96,16 @@ li:before{counter-increment:item;content:'0' counter(item);color:var(--blue);fon
 footer{background:var(--ink);color:white;padding:25px 0}
 footer a{color:white}footer button{color:var(--ink)}
 dialog{width:min(960px,95%);border:1px solid var(--ink);color:inherit}
+.compare{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:16px 20px}
+.compare figure{border:1px solid var(--line)}
+canvas.mini{position:static;display:block;width:100%;height:260px;background:#fcfdff}
+.ops{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;margin:16px 20px}
+.ops .box{border:1px solid var(--line)}
+.ops pre{border:none;padding:6px 0;background:none}
+.small{display:grid;grid-template-columns:1fr 1fr;gap:8px;max-width:230px}
+.small input,.coef input{font-size:16px;padding:6px}
+.coef{display:grid;grid-template-columns:1fr 1fr;gap:12px;max-width:410px;margin:16px 20px}
+.warn{color:#a33422;font-weight:bold}
 dialog pre{max-height:65vh}
 @media(max-width:1000px){
 aside{padding:17px}
@@ -134,6 +144,8 @@ li p{grid-column:2}
 .grid>div{grid-template-columns:1fr}
 td,th,pre{padding:9px}
 .band{padding:28px 0}
+canvas.mini{height:185px}
+.compare{gap:8px;margin:12px}
 }
 @media(max-width:385px){
 header svg{display:none}
@@ -230,6 +242,38 @@ header svg{display:none}
   </div>
 </details>
 
+<details open>
+  <summary>Perbandingan sebelum–sesudah (berdampingan, skala sama)</summary>
+  <div class="compare">
+    <figure><canvas class="mini" id="before" aria-label="Bangun sebelum transformasi"></canvas><figcaption id="beforeCap">Sebelum</figcaption></figure>
+    <figure><canvas class="mini" id="after" aria-label="Bangun sesudah transformasi"></canvas><figcaption id="afterCap">Sesudah</figcaption></figure>
+  </div>
+  <p>Kedua bidang memakai skala piksel per satuan yang sama dan terkunci, jadi perubahan ukuran dan bentuk bisa dibandingkan langsung. Bidang utama di atas menampilkan keduanya bertumpuk beserta animasi.</p>
+</details>
+
+<details open>
+  <summary>Operasi matriks dasar · A + B, kA, A<sup>T</sup>, AB</summary>
+  <p>Matriks A berordo 2 × 2 dengan elemen a<sub>11</sub>, a<sub>12</sub> pada baris pertama dan a<sub>21</sub>, a<sub>22</sub> pada baris kedua. Isi matriks B dan skalar k, hasilnya dihitung manual per elemen.</p>
+  <div class="ops">
+    <div class="box"><b>Matriks B</b>
+      <div class="small">
+        <input class="extra bmat" aria-label="B baris 1 kolom 1" value="1">
+        <input class="extra bmat" aria-label="B baris 1 kolom 2" value="2">
+        <input class="extra bmat" aria-label="B baris 2 kolom 1" value="3">
+        <input class="extra bmat" aria-label="B baris 2 kolom 2" value="4">
+      </div>
+      <label>Skalar k <input class="extra" id="scalarK" aria-label="skalar k" value="2"></label>
+    </div>
+    <div class="box" id="opsOut"></div>
+  </div>
+</details>
+
+<details>
+  <summary>OBE pada A · rank dan dimensi hasil</summary>
+  <p>Reduksi matriks A saja (tanpa ruas kanan) sampai bentuk eselon baris tereduksi. Jumlah pivot kolom koefisien adalah rank A, sekaligus dimensi ruang hasil transformasi.</p>
+  <div id="obe"></div>
+</details>
+
 <details name="analysis" open>
   <summary>Transformasi balik · SPL &amp; OBE</summary>
 
@@ -238,12 +282,12 @@ header svg{display:none}
   <div class="row">
     <label>
       Target b₁
-      <input value="4">
+      <input class="target-b" value="4">
     </label>
 
     <label>
       Target b₂
-      <input value="2">
+      <input class="target-b" value="2">
     </label>
   </div>
 
@@ -251,7 +295,11 @@ header svg{display:none}
 </details>
 
 <details name="analysis">
-  <summary>Ruang vektor</summary>
+  <summary>Ruang vektor · basis dan kombinasi linear</summary>
+  <div class="coef">
+    <label>Koefisien x <input class="extra" id="coefX" aria-label="koefisien x" value="2"></label>
+    <label>Koefisien y <input class="extra" id="coefY" aria-label="koefisien y" value="1"></label>
+  </div>
   <div id="vector"></div>
 </details>
 
@@ -265,7 +313,11 @@ header svg{display:none}
 
   <p>
     Setiap titik P dipetakan ke P′ = AP.
-    Panah menunjukkan kolom A.
+    Panah abu-abu putus-putus adalah basis awal e₁ dan e₂,
+    panah biru adalah bayangannya Ae₁ dan Ae₂ (kolom A),
+    panah oranye adalah vektor eigen v dan panah merah Av.
+    Panel perbandingan menampilkan bangun sebelum dan sesudah
+    berdampingan dengan skala yang sama.
     Saat dua bangun berimpit, garis putus-putus
     berada di atas garis penuh.
     Luas dikalikan |det A|.
@@ -276,14 +328,14 @@ header svg{display:none}
 
 </section><section id="konsep" class="band"><div class="kicker">03 / Konsep</div><h2>Tujuh konsep Aljabar Matriks</h2>
 <div class="notes"><div class="columns"><div><h3>Perhitungan utama</h3>
-<div class="item"><b>01 Matriks</b> Kalikan A dengan setiap vektor posisi P.</div>
+<div class="item"><b>01 Matriks</b> Ordo dan akses elemen, penjumlahan A + B, perkalian skalar kA, transpose A<sup>T</sup>, perkalian AB, dan A dikali setiap vektor posisi P.</div>
 <div class="item"><b>02 Transformasi linear</b> Amati bayangan dua vektor basis dan titik sudut bangun.</div>
 <div class="item"><b>03 Determinan</b> Tentukan luas hasil dan keberadaan invers.</div>
 <div class="item"><b>04 SPL</b> Periksa berapa banyak titik asal yang memenuhi Ax = b.</div>
-<div class="item"><b>05 Operasi baris elementer</b> Reduksi matriks diperbesar dengan metode Gauss-Jordan.</div></div>
+<div class="item"><b>05 Operasi baris elementer</b> Reduksi A saja untuk rank dan matriks diperbesar [A | b] dengan metode Gauss-Jordan.</div></div>
 <div><h3>Modul eksplorasi</h3>
-<div class="item"><b>06 Ruang vektor</b> Telusuri rank, ruang hasil, kernel, dan hubungan rank dengan nullity.</div>
-<div class="item"><b>07 Nilai dan vektor eigen</b> Cari arah yang memenuhi Av = λv dan periksa kapan tidak ada arah eigen real.</div><p>Kedua modul membaca matriks A yang sama. Buka panelnya di bawah tabel koordinat.</p></div></div><figure>
+<div class="item"><b>06 Ruang vektor</b> Basis awal e₁, e₂ dan bayangannya, kombinasi linear xAe₁ + yAe₂, span, kebebasan linear, rank, ruang hasil, kernel, dan rank-nullity.</div>
+<div class="item"><b>07 Nilai dan vektor eigen</b> Cari arah yang memenuhi Av = λv, plot panah v dan Av pada bidang yang sama, dan periksa kapan tidak ada arah eigen real.</div><p>Kedua modul membaca matriks A yang sama. Buka panelnya di bawah tabel koordinat.</p></div></div><figure>
 <svg viewBox="0 0 540 354" role="img" aria-label="Pratinjau transformasi segitiga ABC">
 <defs>
 <pattern id="paper" width="40" height="40" x="30" y="20" patternUnits="userSpaceOnUse"><path d="M40 0H0V40" fill="none" stroke="#d7e4f5" stroke-width="1.5"/></pattern>
@@ -299,23 +351,30 @@ header svg{display:none}
 <div class="case" id="tests"></div></section>
 <section class="band" id="alur"><div><div class="kicker">05 / Alur kerja</div><h2>Cara kerja simulator</h2><ol>
 <li><b>P′ = A P</b><p>Kalikan tiap baris A dengan kolom koordinat P.</p></li>
+<li><b>Operasi dasar</b><p>Hitung A + B, kA, A<sup>T</sup>, dan AB per elemen secara manual.</p></li>
 <li><b>Determinan</b><p>Hitung ad − bc dan bandingkan luas kedua bangun.</p></li>
-<li><b>SPL dan OBE</b><p>Reduksi [A | b] hingga RREF untuk menentukan solusi.</p></li>
-<li><b>Ruang vektor</b><p>Periksa ruang hasil dan semua vektor yang dipetakan ke nol.</p></li>
-<li><b>Eigen</b><p>Cari akar det(A − λI) = 0 lalu periksa Av = λv.</p></li></ol></div></section>
+<li><b>SPL dan OBE</b><p>Reduksi A untuk rank, lalu [A | b] hingga RREF untuk menentukan solusi. Toleransi pivot hanya memakai skala koefisien A, bukan ruas kanan b.</p></li>
+<li><b>Ruang vektor</b><p>Bandingkan basis awal dan bayangannya, bentuk kombinasi linear, lalu periksa ruang hasil dan kernel.</p></li>
+<li><b>Eigen</b><p>Cari akar det(A − λI) = 0, plot v dan Av, lalu periksa Av = λv.</p></li></ol></div></section>
 <section id="tim" class="band"><div class="kicker">06 / Tim proyek · Kelas 2 TI C</div><h2>Tim dan dosen pengampu</h2>
-<div class="grid"><div><h3>Muhammad Taufik</h3><p>NIM 2555301134</p></div><div><h3>M. Aditya Alsirazi</h3><p>NIM 2555301104</p></div><div><h3>Mona Elviyenti, S.Si., M.Si.</h3><p>Dosen Pengampu</p></div></div></section>
+<div class="grid"><div><h3>Muhammad Taufik Budiman</h3><p>NIM 2555301134</p></div><div><h3>M. Aditya Alsirazi</h3><p>NIM 2555301104</p></div><div><h3>Mona Elviyenti, S.Si., M.Si.</h3><p>Dosen Pengampu</p></div></div></section>
 </main>
-<footer><div class="wrap row"><b>Simulator Transformasi Geometri 2D</b><a href="#atas">Kembali ke atas ↑</a></div></footer>
+<footer><div class="wrap row"><b>Simulator Transformasi Geometri 2D · Muhammad Taufik Budiman &amp; M. Aditya Alsirazi · Kelas 2 TI C</b><button id="source">Lihat kode</button><a href="#atas">Kembali ke atas ↑</a></div></footer>
 <dialog id="codeBox"><div class="row"><b>index.html</b><button id="copy">Salin kode</button><button id="closeCode">Tutup</button></div><pre><code class="language-html" id="code"></code></pre></dialog>
 <script>
 // Simpan satu blok kode lengkap sebelum simulator mengisi elemen dinamis.
 const sourceHTML = '<!doctype html>\n' + document.documentElement.outerHTML;
 const $ = id => document.getElementById(id);
 
+// Hanya input matriks A dan target b. Input panel lain memakai kelas .extra
+// supaya urutan fields tidak bergeser.
 const fields = [
-  ...document.querySelectorAll('input')
+  ...document.querySelectorAll('#matrix input, .target-b')
 ];
+const extras = [
+  ...document.querySelectorAll('.extra')
+];
+extras.forEach(e => e.num = +e.value);
 
 /* Koordinat bangun dari aplikasi versi pertama */
 const shapes = [
@@ -396,99 +455,189 @@ function area(P) {
   ) / 2;
 }
 
-// Penyelesaian SPL dengan Gauss-Jordan
-function solve([a,b,c,d], B) {
-  let M = [
-    [a,b,B[0]],
-    [c,d,B[1]]
-  ];
+// --- Operasi matriks dasar, manual per elemen ---
+// Penjumlahan dua matriks 2x2
+function addMat(A, B) {
+  let C = [0,0,0,0];
+  for (let i=0; i<4; i++) C[i] = A[i] + B[i];
+  return C;
+}
 
+// Perkalian skalar k dengan matriks 2x2
+function scaleMat(k, A) {
+  let C = [0,0,0,0];
+  for (let i=0; i<4; i++) C[i] = k * A[i];
+  return C;
+}
+
+// Transpose: baris menjadi kolom, (A^T)ij = aji
+function transposeMat([a,b,c,d]) {
+  return [a,c,b,d];
+}
+
+// Perkalian dua matriks 2x2: baris A dikali kolom B
+function mulMat([a,b,c,d], [e,f2,g,h]) {
+  return [
+    a*e + b*g, a*f2 + b*h,
+    c*e + d*g, c*f2 + d*h
+  ];
+}
+
+const fmtMat = ([a,b,c,d]) =>
+  '[ ' + f(a) + '  ' + f(b) + ' ]\n' +
+  '[ ' + f(c) + '  ' + f(d) + ' ]';
+
+// Reduksi Gauss-Jordan manual.
+// B = ruas kanan [b1,b2], atau null untuk mereduksi A saja (rank).
+// Toleransi pivot HANYA memakai skala koefisien A, bukan b,
+// supaya b yang sangat besar tidak menghapus pivot A.
+// Rank dihitung dari pivot kolom koefisien, konsisten untuk
+// panel OBE, ruang vektor, dan klasifikasi SPL.
+function rref([a,b,c,d], B) {
+  let M = B
+    ? [[a,b,B[0]],[c,d,B[1]]]
+    : [[a,b],[c,d]];
   let steps = '';
-  let p = [];
-  const scale = Math.max(
-    ...M.flat().map(Math.abs),
-    Number.MIN_VALUE
-  );
-  const tol = scale * 1e-13;
 
   function show(t) {
     steps +=
       '<pre>' + t + '\n' +
-      M.map(([x,y,z]) =>
+      M.map(row =>
         '[ ' +
-        f(x).padStart(7) + ' ' +
-        f(y).padStart(7) +
-        ' │ ' + f(z) + ' ]'
+        f(row[0]).padStart(7) + ' ' +
+        f(row[1]).padStart(7) +
+        (B ? ' │ ' + f(row[2]) : '') +
+        ' ]'
       ).join('\n') +
       '</pre>';
   }
 
-  show('Matriks awal [A | b]');
+  show(B ? 'Matriks awal [A | b]' : 'Matriks awal A');
 
-  // Gauss-Jordan, termasuk kolom ruas kanan
-  for (let j=0; j<3 && p.length<2; j++) {
-    let r = p.length;
+  // Jika skala kedua baris timpang lebih dari 1e6 kali,
+  // bagi tiap baris dengan skala barisnya (OBE perkalian skalar)
+  // supaya pivot baris kecil tidak tertelan toleransi baris besar.
+  let rowScale = [
+    Math.max(Math.abs(a), Math.abs(b)),
+    Math.max(Math.abs(c), Math.abs(d))
+  ];
+  let nz = rowScale.filter(x => x > 0);
+  if (
+    nz.length === 2 &&
+    Math.max(...nz) / Math.min(...nz) > 1e6
+  ) {
+    M = M.map((row,i) =>
+      row.map(x => x / rowScale[i])
+    );
+    show(
+      'Skala baris timpang: R1 ÷ (' + f(rowScale[0]) +
+      '), R2 ÷ (' + f(rowScale[1]) + ')'
+    );
+  }
 
-    // Pemilihan pivot
-    if (
-      !r &&
-      Math.abs(M[1][j]) > Math.abs(M[0][j])
-    ) {
-      M.reverse();
-      show('R1 ↔ R2');
+  // Skala ruas kanan sesudah penskalaan baris, untuk uji inkonsistensi.
+  let bScale = B
+    ? Math.max(Math.abs(M[0][2]), Math.abs(M[1][2]))
+    : 0;
+
+  const coefScale = Math.max(
+    Math.abs(M[0][0]), Math.abs(M[0][1]),
+    Math.abs(M[1][0]), Math.abs(M[1][1])
+  );
+  const tol = coefScale * 1e-12;
+
+  let pivots = [];
+
+  for (let j=0; j<2 && pivots.length<2; j++) {
+    let r = pivots.length;
+
+    // Pemilihan pivot parsial pada kolom j
+    let pr = r;
+    for (let i=r+1; i<2; i++) {
+      if (Math.abs(M[i][j]) > Math.abs(M[pr][j])) pr = i;
+    }
+    if (Math.abs(M[pr][j]) <= tol) continue;
+
+    if (pr !== r) {
+      [M[r], M[pr]] = [M[pr], M[r]];
+      show('R' + (r+1) + ' ↔ R' + (pr+1));
     }
 
     let q = M[r][j];
-    let k = 1-r;
-
-    if (Math.abs(q) <= tol) continue;
-
-    // Normalisasi pivot
     if (q !== 1) {
       M[r] = M[r].map(x => x/q);
-
-      show(
-        'R' + (r+1) +
-        ' ÷ (' + f(q) + ')'
-      );
+      show('R' + (r+1) + ' ÷ (' + f(q) + ')');
     }
 
-    // Eliminasi elemen selain pivot
+    let k = 1-r;
     let t = M[k][j];
-
     if (t) {
-      M[k] = M[k].map(
-        (x,i) => x - t*M[r][i]
-      );
-
+      M[k] = M[k].map((x,i) => x - t*M[r][i]);
       show(
         'R' + (k+1) +
         ' − (' + f(t) + ') R' + (r+1)
       );
     }
 
-    p.push(j);
+    pivots.push(j);
   }
 
-  let s;
+  return {M, pivots, rank:pivots.length, steps, tol, bScale};
+}
 
-  // Klasifikasi solusi SPL
-  if (p.includes(2)) {
+// Penyelesaian SPL Ax = b memakai rref di atas
+function solve(A, B) {
+  let red = rref(A, B);
+  let {M, pivots, rank} = red;
+  let steps = red.steps;
+  const tolB = red.bScale * 1e-12;
+
+  // Baris koefisien nol tetapi ruas kanan tidak nol: inkonsisten.
+  let bad = M.findIndex(row =>
+    Math.abs(row[0]) <= red.tol &&
+    Math.abs(row[1]) <= red.tol &&
+    Math.abs(row[2]) > tolB
+  );
+
+  let s;
+  if (bad >= 0) {
+    // Tampilkan bentuk akhir 0 = 1 secara eksplisit.
+    let q = M[bad][2];
+    M[bad] = M[bad].map(x => x/q);
+    let k = 1-bad;
+    if (M[k][2]) {
+      let t = M[k][2];
+      M[k] = M[k].map((x,i) => x - t*M[bad][i]);
+    }
+    steps +=
+      '<pre>Normalisasi baris inkonsisten\n' +
+      M.map(row =>
+        '[ ' + f(row[0]).padStart(7) + ' ' +
+        f(row[1]).padStart(7) + ' │ ' + f(row[2]) + ' ]'
+      ).join('\n') + '</pre>';
     s =
       'Tidak ada solusi · 0 = 1. ' +
-      'Target di luar ruang hasil.';
-  } else if (p.length === 2) {
+      'Target di luar ruang hasil. ' +
+      'rank(A) = ' + rank +
+      ' &lt; rank([A | b]) = ' + (rank+1) + '.';
+  } else if (rank === 2) {
     let x = M.map(row => row[2]);
-
+    let Ax = mul(A, x);
+    let residu = Math.max(
+      Math.abs(Ax[0]-B[0]),
+      Math.abs(Ax[1]-B[1])
+    );
     s =
       'Solusi tunggal · x = ' + pt(x) +
-      ' · Ax = ' + pt(mul([a,b,c,d],x));
+      ' · Ax = ' + pt(Ax) +
+      ' · residu |Ax − b| maks = ' + f(residu) +
+      ' · rank(A) = rank([A | b]) = 2.';
   } else {
     let u = [0,0];
     let v = [0,0];
-    let j = p[0];
+    let j = pivots[0];
 
-    if (p.length) {
+    if (rank) {
       u[j] = M[0][2];
       v[1-j] = 1;
       v[j] = -M[0][1-j];
@@ -497,53 +646,83 @@ function solve([a,b,c,d], B) {
     s =
       'Tak hingga banyak solusi · x = ' +
       (
-        p.length
+        rank
           ? pt(u) + ' + t' + pt(v) + ', t ∈ ℝ'
           : '(s, t), s dan t ∈ ℝ'
-      );
+      ) +
+      ' · rank(A) = rank([A | b]) = ' + rank + '.';
+  }
+
+  let D = det(A);
+  if (D !== 0 && rank < 2) {
+    s +=
+      ' <span class="warn">Catatan: det(A) ≠ 0 tetapi sangat ' +
+      'kecil relatif terhadap skala A (hampir singular), jadi ' +
+      'rank numerik dihitung ' + rank +
+      ' dengan toleransi pivot 1e-12 × skala koefisien.</span>';
   }
 
   $('spl').innerHTML =
     '<p class="box"><b>' + s + '</b></p>' +
-    '<h2>OBE Gauss-Jordan</h2>' +
+    '<h2>OBE Gauss-Jordan pada [A | b]</h2>' +
     steps +
     'Matriks terakhir adalah bentuk ' +
     'eselon baris tereduksi (RREF).';
 }
 
-// Nilai dan vektor eigen matriks 2x2
-function eigen(A) {
+// Pasangan nilai dan vektor eigen matriks 2x2.
+// Dipakai panel eigen dan plot panah v / Av.
+function eigenPairs(A) {
   let [a,b,c,d] = A;
-
   let T = a+d;
   let D = det(A);
   let L = T*T - 4*D;
+  const discTol =
+    Math.max(T*T, Math.abs(4*D), Number.MIN_VALUE) * 1e-14;
+
+  if (L < -discTol) {
+    return {T, D, L, complex:true, pairs:[]};
+  }
+
+  let same = Math.abs(L) <= discTol;
+  let h = same ? 0 : Math.sqrt(L)/2;
+  let values = same ? [T/2] : [T/2+h, T/2-h];
+
+  let pairs = values.map(l => {
+    // Baris yang lebih stabil dari (A - λI)v = 0
+    let v =
+      Math.hypot(a-l,b) >= Math.hypot(c,d-l)
+        ? [b, l-a]
+        : [l-d, c];
+    let n = Math.hypot(...v);
+    v = n ? v.map(x => x/n) : [1,0];
+    return {l, v, Av:mul(A,v)};
+  });
+
+  return {T, D, L, complex:false, same, pairs};
+}
+
+// Panel nilai dan vektor eigen
+function eigen(A) {
+  let [a,b,c,d] = A;
+  let E = eigenPairs(A);
 
   let s =
     '<p class="box">' +
     'det(A − λI) = λ² − (' +
-    f(T) + ')λ + (' + f(D) + ') = 0' +
-    '<br>Diskriminan = ' + f(L) +
+    f(E.T) + ')λ + (' + f(E.D) + ') = 0' +
+    '<br>Diskriminan = ' + f(E.L) +
     '</p>';
 
-  const discTol =
-    Math.max(T*T, Math.abs(4*D), Number.MIN_VALUE) * 1e-14;
-
-  // Kasus eigen kompleks
-  if (L < -discTol) {
+  if (E.complex) {
     s +=
       'Kompleks · λ = ' +
-      f(T/2) + ' ± ' +
-      f(Math.sqrt(-L)/2) +
-      'i. Tidak ada vektor eigen real.';
+      f(E.T/2) + ' ± ' +
+      f(Math.sqrt(-E.L)/2) +
+      'i. Tidak ada vektor eigen real, jadi tidak ada ' +
+      'panah v / Av real yang digambar pada bidang utama.';
   } else {
-    let same = Math.abs(L) <= discTol;
-
-    let h = same
-      ? 0
-      : Math.sqrt(L)/2;
-
-    s += same
+    s += E.same
       ? 'Nilai eigen berulang. ' +
         (
           !b && !c && a === d
@@ -553,32 +732,23 @@ function eigen(A) {
         )
       : 'Dua nilai eigen real berbeda.';
 
-    let values = same
-      ? [T/2]
-      : [T/2+h,T/2-h];
+    s +=
+      '<p>Pada bidang utama, panah oranye adalah v ' +
+      '(ternormalisasi) dan panah merah adalah Av, ' +
+      'digambar dengan skala yang sama.</p>';
 
-    for (let l of values) {
-
-      // Memilih baris yang lebih stabil
-      // dari sistem (A - λI)v = 0
-      let v =
-        Math.hypot(a-l,b) >= Math.hypot(c,d-l)
-          ? [b,l-a]
-          : [l-d,c];
-
-      let n = Math.hypot(...v);
-
-      // Normalisasi vektor eigen
-      v = n
-        ? v.map(x => x/n)
-        : [1,0];
-
+    for (let {l, v, Av} of E.pairs) {
       s +=
         '<p><b>λ = ' + f(l) + '</b>' +
         ' · v = ' + pt(v) +
-        '<br>Av = ' + pt(mul(A,v)) +
+        '<br>Av = ' + pt(Av) +
         ' · λv = ' +
         pt(v.map(x => l*x)) +
+        (
+          Av[0] === 0 && Av[1] === 0
+            ? '<br>Av = 0, ditandai titik merah di titik asal.'
+            : ''
+        ) +
         '</p>';
     }
   }
@@ -592,13 +762,12 @@ function render() {
   let [a,b,c,d] = A;
   let D = det(A);
 
-  // Rank matriks 2x2
+  // Rank dari pivot OBE pada A saja, konsisten dengan SPL.
   const norm = Math.max(...A.map(Math.abs));
-  let r = Math.abs(D) > norm*norm*1e-12
-    ? 2
-    : norm > 0
-      ? 1
-      : 0;
+  let redA = rref(A, null);
+  let r = redA.rank;
+  // |det| relatif terhadap skala A: kecil berarti hampir singular.
+  let relDet = norm ? Math.abs(D)/(norm*norm) : 0;
 
   let P = shapes[$('shape').selectedIndex];
 
@@ -664,12 +833,20 @@ function render() {
     '<div>' +
     (
       r < 2
-        ? 'Singular · menjadi ' +
-          (r ? 'garis' : 'titik') +
-          '. Orientasi hilang. Tidak dapat dibalik.'
+        ? (D === 0
+            ? 'Singular · menjadi ' +
+              (r ? 'garis' : 'titik') +
+              '. Orientasi hilang. Tidak dapat dibalik.'
+            : 'Hampir singular secara numerik · det ≠ 0 ' +
+              'tetapi sangat kecil relatif terhadap skala A. ' +
+              'Rank numerik ' + r + ', hasil sangat peka.')
         : 'Orientasi ' +
           (D < 0 ? 'terbalik' : 'tetap') +
-          '. Dapat dibalik.'
+          '. Dapat dibalik.' +
+          (relDet < 1e-8
+            ? ' Hampir singular: hasil peka terhadap ' +
+              'perubahan kecil pada A atau b.'
+            : '')
     ) +
     '</div>';
 
@@ -691,31 +868,90 @@ function render() {
   }).join('');
 
   $('basis').innerHTML =
+    '<span style="color:#485c78">e₁ = (1, 0) · e₂ = (0, 1)</span>' +
     '<span style="color:#11294c">' +
     '↗ Ae₁ = ' + pt(u) + '</span>' +
     '<span style="color:#3674eb">' +
     '↗ Ae₂ = ' + pt(v) + '</span>';
 
-  // Ruang hasil, kernel, dan rank-nullity
+  // Panel OBE pada A saja
+  $('obe').innerHTML =
+    redA.steps +
+    '<p><b>Rank A = ' + r + '</b>' +
+    ' · pivot pada kolom ' +
+    (redA.pivots.length
+      ? redA.pivots.map(j => j+1).join(' dan ')
+      : 'tidak ada') +
+    ' · dimensi ruang hasil = ' + r +
+    ' · nullity = ' + (2-r) + '</p>' +
+    '<p>Pivot diterima bila besarnya melebihi toleransi ' +
+    '1e-12 × skala koefisien A. Ruas kanan b tidak ikut ' +
+    'menentukan toleransi ini.</p>';
+
+  // Panel operasi matriks dasar
+  let Bm = [...document.querySelectorAll('.bmat')]
+    .map(e => e.num);
+  let k = $('scalarK').num;
+  $('opsOut').innerHTML =
+    '<b>A =</b><pre>' + fmtMat(A) + '</pre>' +
+    '<b>A + B =</b><pre>' + fmtMat(addMat(A,Bm)) + '</pre>' +
+    '<b>kA, k = ' + f(k) + ' =</b><pre>' +
+    fmtMat(scaleMat(k,A)) + '</pre>' +
+    '<b>A<sup>T</sup> =</b><pre>' +
+    fmtMat(transposeMat(A)) + '</pre>' +
+    '<b>A·B =</b><pre>' + fmtMat(mulMat(A,Bm)) + '</pre>' +
+    '<p>Penjumlahan dan perkalian skalar dihitung per elemen. ' +
+    'Transpose menukar baris dan kolom. ' +
+    'Perkalian AB mengalikan baris A dengan kolom B.</p>';
+
+  // Ruang vektor: basis awal, bayangan, kombinasi linear,
+  // ruang hasil, kernel, dan rank-nullity
   let span = w =>
     'span{' + pt(w) + '}';
 
+  // Kolom bayangan terbesar sebagai pembangkit ruang hasil
+  let bigCol =
+    Math.hypot(...u) >= Math.hypot(...v) ? u : v;
+  // Arah kernel dari baris terbesar: (-b,a) atau (-d,c)
+  let kerDir =
+    Math.hypot(b,a) >= Math.hypot(d,c)
+      ? [-b,a]
+      : [-d,c];
+
+  let cx = $('coefX').num;
+  let cy = $('coefY').num;
+  let combo = [
+    cx*u[0] + cy*v[0],
+    cx*u[1] + cy*v[1]
+  ];
+  let comboCheck = mul(A, [cx,cy]);
+
   $('vector').innerHTML =
-    '<p>Ae₁ = ' + pt(u) +
+    '<p>Basis awal: e₁ = (1, 0) · e₂ = (0, 1)</p>' +
+    '<p>Bayangannya: Ae₁ = ' + pt(u) +
     ' · Ae₂ = ' + pt(v) + '</p>' +
+
+    '<p class="box"><b>Kombinasi linear</b><br>' +
+    f(cx) + '·Ae₁ + ' + f(cy) + '·Ae₂ = ' +
+    pt(combo) +
+    '<br>Pemeriksaan: A·' + pt([cx,cy]) + ' = ' +
+    pt(comboCheck) +
+    '<br>Semua kombinasi xAe₁ + yAe₂ membentuk ' +
+    'span{Ae₁, Ae₂}, yaitu ruang hasil transformasi.</p>' +
 
     '<b>Rank A = ' + r + '</b>' +
 
-    ' · Kolom ' +
+    ' · Kolom Ae₁ dan Ae₂ ' +
     (r === 2 ? 'bebas' : 'bergantung') +
-    ' linier.' +
+    ' linier (determinan kedua kolom = det A = ' +
+    f(D) + ').' +
 
     '<p>Ruang hasil = ' +
     (
       r === 2
         ? 'ℝ²'
         : r
-          ? span(a || c ? u : v)
+          ? span(bigCol)
           : '{(0, 0)}'
     ) +
     '</p>' +
@@ -725,9 +961,16 @@ function render() {
       r === 2
         ? '{(0, 0)}'
         : r
-          ? span(a || b ? [-b,a] : [-d,c])
+          ? span(kerDir)
           : 'ℝ²'
     ) +
+
+    (D !== 0 && r < 2
+      ? '<p class="warn">Rank numerik ' + r +
+        ' karena det(A) sangat kecil relatif terhadap ' +
+        'skala A. Ruang hasil dan kernel di atas adalah ' +
+        'pendekatan numeriknya.</p>'
+      : '') +
 
     '<p>Teorema rank-nullity · ' +
     'rank + nullity = ' +
@@ -739,6 +982,7 @@ function render() {
   );
 
   eigen(A);
+  drawCompare(P,Q);
   animate(P,A);
 }
 
@@ -806,8 +1050,13 @@ function draw(P,A) {
 
   ctx.scale(z,z);
 
-  let X = [0,a,b];
-  let Y = [0,c,d];
+  let E = eigenPairs(A);
+  let X = [0,a,b,1,0];
+  let Y = [0,c,d,0,1];
+  for (let pr of E.pairs) {
+    X.push(pr.v[0], pr.Av[0]);
+    Y.push(pr.v[1], pr.Av[1]);
+  }
 
   for (let [x,y] of P.concat(Q)) {
     X.push(x);
@@ -962,13 +1211,27 @@ function draw(P,A) {
   polygon(Q,'#1259df',false);
   polygon(P,'#485c78',true);
 
-  // Bayangan vektor basis
-  function arrow(x,y,color) {
+  // Panah vektor dari titik asal, opsional putus-putus dan berlabel
+  function arrow(x,y,color,label,dashed,dy) {
     let [u,v] = xy([x,y]);
 
-    if (!x && !y) return;
+    if (!x && !y) {
+      // Vektor nol ditandai titik di titik asal.
+      if (label) {
+        ctx.beginPath();
+        ctx.arc(ox,oy,5,0,7);
+        ctx.fillStyle = color;
+        ctx.fill();
+        ctx.font = 'bold 13px Arial';
+        ctx.textAlign = 'left';
+        ctx.fillText(label,ox+9,oy-9);
+      }
+      return;
+    }
 
+    ctx.setLineDash(dashed ? [6,4] : []);
     line(ox,oy,u,v,color,3);
+    ctx.setLineDash([]);
 
     ctx.save();
     ctx.translate(u,v);
@@ -983,16 +1246,120 @@ function draw(P,A) {
     ctx.fill();
 
     ctx.restore();
+
+    if (label) {
+      ctx.font = 'bold 13px Arial';
+      ctx.textAlign = 'left';
+      ctx.fillStyle = color;
+      ctx.fillText(label,u+8,v+(dy||-8));
+    }
   }
 
-  arrow(a,c,'#11294c');
-  arrow(b,d,'#3674eb');
+  // Basis awal, lalu bayangannya
+  arrow(1,0,'#485c78','e₁',true,34);
+  arrow(0,1,'#485c78','e₂',true,-8);
+  arrow(a,c,'#11294c','Ae₁');
+  arrow(b,d,'#3674eb','Ae₂');
+
+  // Vektor eigen v (oranye) dan Av (merah), skala sama
+  E.pairs.forEach((pr,i) => {
+    let suf = E.pairs.length > 1
+      ? '₁₂'[i]
+      : '';
+    arrow(pr.v[0],pr.v[1],'#d97706','v'+suf,true,18);
+    arrow(
+      pr.Av[0],pr.Av[1],'#b91c1c',
+      (pr.Av[0] || pr.Av[1])
+        ? 'Av'+suf
+        : 'Av'+suf+' = 0',
+      false, 34
+    );
+  });
+}
+
+// Perbandingan berdampingan: dua bidang, satu skala terkunci.
+let lastQ;
+function drawCompare(P,Q) {
+  lastQ = Q;
+  let pts = [[0,0]].concat(P,Q);
+  let xs = pts.map(p => p[0]);
+  let ys = pts.map(p => p[1]);
+  let l = Math.min(...xs), r = Math.max(...xs);
+  let m = Math.min(...ys), n = Math.max(...ys);
+
+  function mini(id, points, color) {
+    let g = $(id);
+    let w = g.clientWidth, h = g.clientHeight;
+    if (!w || !h) return;
+    let z = devicePixelRatio;
+    g.width = w*z;
+    g.height = h*z;
+    let ctx = g.getContext('2d');
+    ctx.scale(z,z);
+
+    // Skala sama untuk kedua bidang dan kedua sumbu.
+    let s = Math.min(
+      (w-56)/Math.max(1,r-l),
+      (h-56)/Math.max(1,n-m)
+    );
+    let ox = w/2 - (l+r)*s/2;
+    let oy = h/2 + (m+n)*s/2;
+    let xy = ([x,y]) => [ox+x*s, oy-y*s];
+
+    ctx.strokeStyle = '#ccdbef';
+    ctx.lineWidth = 1;
+    for (let i=Math.ceil(l); i<=r; i++) {
+      ctx.beginPath();
+      ctx.moveTo(ox+i*s,0);
+      ctx.lineTo(ox+i*s,h);
+      ctx.stroke();
+    }
+    for (let j=Math.ceil(m); j<=n; j++) {
+      ctx.beginPath();
+      ctx.moveTo(0,oy-j*s);
+      ctx.lineTo(w,oy-j*s);
+      ctx.stroke();
+    }
+    ctx.strokeStyle = '#3f5878';
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.moveTo(0,oy); ctx.lineTo(w,oy);
+    ctx.moveTo(ox,0); ctx.lineTo(ox,h);
+    ctx.stroke();
+
+    ctx.beginPath();
+    points.forEach(p => ctx.lineTo(...xy(p)));
+    ctx.closePath();
+    ctx.fillStyle = color+'33';
+    ctx.fill();
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 3;
+    ctx.lineJoin = 'round';
+    ctx.stroke();
+    points.forEach(p => {
+      let [x,y] = xy(p);
+      ctx.beginPath();
+      ctx.arc(x,y,3.6,0,7);
+      ctx.fillStyle = color;
+      ctx.fill();
+    });
+  }
+
+  mini('before', P, '#485c78');
+  mini('after', Q, '#1259df');
+  $('beforeCap').textContent =
+    'Sebelum · luas ' + f(area(P)) + ' satuan²';
+  $('afterCap').textContent =
+    'Sesudah · luas ' + f(area(Q)) + ' satuan²';
 }
 
 
 // Menyesuaikan grafik saat ukuran layar berubah
 new ResizeObserver(() => {
-  if (last) draw(last,current);
+  if (last) {
+    draw(last,current);
+    if (lastQ) drawCompare(last,lastQ);
+  }
 }).observe($('plot'));
 
 
@@ -1053,8 +1420,8 @@ function later() {
 $('custom').oninput = later;
 
 
-// Validasi input matriks dan target SPL
-fields.forEach(e => {
+// Validasi input matriks, target SPL, dan panel tambahan
+fields.concat(extras).forEach(e => {
   e.inputMode = 'decimal';
 
   e.oninput = () => {
@@ -1092,6 +1459,13 @@ $('reset').onclick = () => {
 
   document.querySelector('.scroll')
     .scrollTo(0,0);
+
+  // Kembalikan B, k, dan koefisien kombinasi ke awal.
+  let defaults = [1,2,3,4,2,2,1];
+  extras.forEach((e,i) => {
+    e.value = defaults[i];
+    e.num = defaults[i];
+  });
 
   choose(6);
 };
@@ -1172,7 +1546,11 @@ const singular=[1,2,2,4];
  ['Singular',singular,[3,6],'det = 0 · luas 0 · b = (3, 6) memberi tak hingga banyak solusi'],
  ['SPL inkonsisten',singular,[3,5],'b = (3, 5) di luar ruang hasil · tidak ada solusi'],
  ['Scaling seragam',[2,0,0,2],[4,2],'det = 4 · luas 12'],
- ['Eigen',presets[5],[5,4],'λ = 3 dan 1 · b = (5, 4) memberi x = (2, 1)']
+ ['Eigen',presets[5],[5,4],'λ = 3 dan 1 · b = (5, 4) memberi x = (2, 1)'],
+ ['Scaling satu sumbu',[2,0,0,1],[4,2],'det = 2 · luas 6 · A′(2, 1), B′(8, 1), C′(2, 3)'],
+ ['Matriks nol',[0,0,0,0],[0,0],'det = 0 · luas 0 · rank 0 · tak hingga banyak solusi'],
+ ['Skala b besar',[1,0,0,1],[100000000000000,1],'A = I, b = (10¹⁴, 1) memberi solusi tunggal x = b'],
+ ['Hampir singular',[1,1,1,1.0000000000005],[2,2],'det = 5×10⁻¹³ · rank numerik 1 · klasifikasi SPL konsisten dengan rank']
 ].forEach(([title,A,B,expected])=>{
   let row=document.createElement('div');
   row.className='row';
